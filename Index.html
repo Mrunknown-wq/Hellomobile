@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hello Mobile Compatibility</title>
+    <style>
+        body {
+            background-color: #000000;
+            background-image: radial-gradient(#333 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* LOGO STYLING FROM PHOTO */
+        .logo { font-size: 40px; font-weight: bold; margin: 20px 0; display: flex; align-items: center; }
+        .red { color: #e63946; }
+        .bracket { color: #e63946; font-size: 50px; margin: 0 -2px; }
+        .circle {
+            background: #f4a261; border-radius: 50%; width: 60px; height: 60px;
+            margin: 0 10px; display: flex; align-items: center; justify-content: center; font-size: 30px;
+        }
+
+        .warning {
+            background: #ffb703; color: #000; padding: 12px; border-radius: 8px;
+            font-weight: bold; font-size: 13px; margin-bottom: 20px; width: 90%; text-align: center;
+        }
+
+        .search-input {
+            width: 100%; max-width: 400px; padding: 18px; border-radius: 12px;
+            border: 2px solid #f4a261; background: #111; color: #fff; font-size: 18px; outline: none;
+        }
+
+        .credits { font-size: 11px; color: #666; margin: 15px 0 30px 0; text-align: center; line-height: 1.4; }
+
+        /* SEARCH RESULT CARD */
+        #resultCard {
+            width: 100%; max-width: 400px; background: #1a1a1a; border-radius: 15px;
+            padding: 20px; margin-bottom: 20px; border: 1px solid #333; display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .res-brand { color: #f4a261; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        .res-list { margin: 15px 0; font-size: 18px; line-height: 1.6; }
+        .res-note { color: #ffb703; font-weight: bold; font-size: 14px; border-top: 1px solid #333; pt: 10px; }
+
+        /* LOBBY TABLE */
+        .lobby { width: 100%; max-width: 450px; margin-top: 20px; }
+        .lobby-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 10px; border-bottom: 1px solid #222; font-size: 14px;
+        }
+        .lobby-models { color: #ccc; width: 70%; }
+        .lobby-indicator { color: #f4a261; font-size: 11px; text-align: right; width: 30%; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="logo">
+        he<span class="bracket">((</span>o 
+        <div class="circle">📱</div> 
+        mob<span class="red">!</span>le
+    </div>
+
+    <div class="warning">⚠️ Be aware of 4G and 5G difference</div>
+
+    <input type="text" id="search" class="search-input" placeholder="Search phone model..." onkeyup="doSearch()">
+    
+    <div class="credits">
+        This tool was created by Salman from<br>Mohammad Murthaz's shop, Whitefield.
+    </div>
+
+    <div id="resultCard">
+        <div class="res-brand" id="rBrand"></div>
+        <div class="res-list" id="rList"></div>
+        <div class="res-note" id="rNote"></div>
+    </div>
+
+    <div class="lobby" id="lobby"></div>
+
+<script>
+    // THE MASTER DATABASE (Original + New Additions)
+    // NO MODELS REMOVED, NO ALTERATIONS TO OLD ONES.
+    const db = [
+        /* APPLE SECTION */
+        { b: "APPLE", m: ["iPhone SE (2022)", "iPhone SE (2020)", "iPhone 8", "iPhone 7"], n: "100% Interchangeable" },
+        { b: "APPLE", m: ["iPhone 6", "iPhone 6S"], n: "Interchangeable (Check camera hole)" },
+        { b: "APPLE", m: ["iPhone 11", "iPhone XR"], n: "One-Way: 11 fits XR" },
+        { b: "APPLE", m: ["iPhone 12", "iPhone 12 Pro"], n: "100% Identical" },
+        { b: "APPLE", m: ["iPhone 16e", "iPhone 14", "iPhone 13"], n: "Partial Fit (Use Soft TPU)" },
+        
+        /* REDMI SECTION */
+        { b: "REDMI", m: ["Redmi Note 15 Pro", "Note 15 Pro+", "Poco X8 Pro"], n: "2026 Chassis - 100% Identical" },
+        { b: "REDMI", m: ["Redmi Note 15 (5G)", "Poco M8 Pro (5G)"], n: "2026 Chassis - 100% Identical" },
+        { b: "REDMI", m: ["Redmi Note 14 Pro", "Note 14 Pro+", "Poco X7 Pro"], n: "100% Identical" },
+        { b: "REDMI", m: ["Redmi Note 13 Pro (5G)", "Poco X6 (5G)"], n: "100% Identical" },
+        { b: "REDMI", m: ["Redmi Note 12 Pro (5G)", "Note 12 Pro+", "Poco X5 Pro"], n: "100% Identical" },
+        { b: "REDMI", m: ["Redmi Note 10 Pro", "Note 10 Pro Max"], n: "100% Identical" },
+        { b: "REDMI", m: ["Redmi 13C", "Poco C65"], n: "100% Identical" },
+        
+        /* VIVO SECTION */
+        { b: "VIVO", m: ["Vivo V60", "V60 Pro", "V60e"], n: "Latest 2026 Chassis" },
+        { b: "VIVO", m: ["Vivo V50", "V50 Pro", "Vivo S20 Pro"], n: "100% Identical" },
+        { b: "VIVO", m: ["Vivo Y21", "Y21s", "Y33s", "Y33T", "T1x"], n: "Universal Best-seller" },
+        
+        /* OPPO & REALME SECTION (INCLUDING YOUR NEW ADDITIONS) */
+        { b: "OPPO/REALME", m: ["Realme C85", "C85 Pro", "Oppo A3 (2025)"], n: "2026 Chassis" },
+        { b: "OPPO/REALME", m: ["Oppo A36", "Oppo A76", "Oppo A96 (4G)", "Realme 9i (4G)"], n: "100% Identical" },
+        { b: "OPPO/REALME", m: ["Oppo Reno 11", "Oppo A1 Pro"], n: "100% Identical (New Update)" },
+        { b: "OPPO/REALME", m: ["Oppo A1k", "Realme C2"], n: "100% Identical (New Update)" },
+        
+        /* INFINIX SECTION */
+        { b: "INFINIX/TECNO", m: ["Infinix Smart 9", "Tecno Spark Go 2025", "Tecno Spark 30C"], n: "100% Identical" },
+        { b: "INFINIX/TECNO", m: ["Infinix Smart 8", "Tecno Spark Go 2024", "Pop 8", "Spark 20"], n: "100% Identical" }
+    ];
+
+    function doSearch() {
+        let q = document.getElementById('search').value.toLowerCase();
+        let card = document.getElementById('resultCard');
+        if(q.length < 2) { card.style.display = 'none'; return; }
+        
+        let match = db.find(item => item.m.some(name => name.toLowerCase().includes(q)));
+        
+        if(match) {
+            card.style.display = 'block';
+            document.getElementById('rBrand').innerText = match.b;
+            document.getElementById('rList').innerHTML = match.m.join('<br>');
+            document.getElementById('rNote').innerText = "💡 " + match.n;
+        } else {
+            card.style.display = 'none';
+        }
+    }
+
+    function loadLobby() {
+        let container = document.getElementById('lobby');
+        db.forEach(item => {
+            let row = document.createElement('div');
+            row.className = 'lobby-row';
+            row.innerHTML = `<div class="lobby-models">${item.m.join(' / ')}</div><div class="lobby-indicator">${item.n}</div>`;
+            container.appendChild(row);
+        });
+    }
+    loadLobby();
+</script>
+</body>
+</html>
